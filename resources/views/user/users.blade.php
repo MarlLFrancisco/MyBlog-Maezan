@@ -52,6 +52,19 @@
                                              {{ $user->blog_count }} {{ Str::plural('post', $user->blog_count) }}
                                         </span>
                                    </td>
+                                   <!-- PARA SA DELETE BUTTON TO TE, AYUSIN MO NALANG TO YOUR LIKING AND FORMATTING PERO ITO YUN
+                                   <td class="text-end">
+                                        <button type="button" class="btn btn-link text-danger" data-bs-toggle="modal" data-bs-target="#deleteUser{{ $user->id }}"> Delete </button>
+
+                                        <x-delete
+                                             modalId="deleteUser{{ $user->id }}"
+                                             title="Delete user?"
+                                             :message="'Si '.$user->name.' ay ililipat na sa Trash. Puwede pa itong i-restore.'"
+                                             :action="route('users.delete', $user->id)"
+                                             buttonText="Delete"/>
+                                   </td>
+                                   -->
+
                               </tr>
                          @empty
                               <tr>
