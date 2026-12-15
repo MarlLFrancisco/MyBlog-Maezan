@@ -45,17 +45,17 @@
                     <small class="text-muted"> - by {{$deletedBlog->User?->name??'Unknown User' }} - deleted {{ $deletedBlog->deleted_at->diffForHumans() }}</small>
                </div>
                <div>
-                    <a href="{{ route('trash.restoreBlog', $deletedBlog->id) }}" class="text-success me-3">Restore</a>
-                    <button type="button" class="btn btn-link text-danger" data-bs-toggle="modal" data-bs-target="#deleteBlogForeverModal{{$deletedBlog->id }}">
+                    <a href="{{ route('trash.restoreBlog', $deletedBlog->blogs_id) }}" class="text-success me-3">Restore</a>
+                    <button type="button" class="btn btn-link text-danger" data-bs-toggle="modal" data-bs-target="#deleteBlogForeverModal{{ $deletedBlog->blogs_id }}">
                          Delete Forever
                     </button>
                </div>
           </div>
           <x-delete
-               modalId="deleteBlogForeverModal{{ $deletedBlog->id }}"
+               modalId="deleteBlogForeverModal{{ $deletedBlog->blogs_id }}"
                title="Delete permanently?"
                :message="'Ang blog na '.$deletedBlog->title.' ni '.($deletedBlog->User?->name ?? 'Unknown User').' ay buburahin na permanently. Hindi na ito puwede pang i-restore.'"
-               :action="route('trash.forceDeleteBlog', $deletedBlog->id)"
+               :action="route('trash.forceDeleteBlog', $deletedBlog->blogs_id)"
                buttonText="Delete Forever"/>
           @empty
 
