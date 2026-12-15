@@ -203,28 +203,47 @@ class UserController extends Controller
     }
 
 
-    public function updateBlog(BlogRequest $request, $id)
+    public function updateBlog(Blogrequest $request, $id) // or whatever your update method is named
     {
-        Log::info("===== called updateBlog(), ID = {$id} =====");
-
-        $blog = Blog::findOrFail($id);
         $validated = $request->validated();
 
+        $blog = Blog::findOrFail($id);
+
+        // 1. Update the blog row first
         DB::table('blogs')
-            ->where('id', $blog->id)
+            ->where('user_id', $blog->getKey())
             ->update([
-                'user_id'     => $validated['input_author'],
+                'user_id'     => (int) ($validated['input_author'] ?? $blog->getKey()),
                 'category_id' => $validated['input_cat'] ?? null,
                 'title'       => $validated['input_title'],
                 'description' => $validated['input_description'] ?? null,
                 'body'        => $validated['input_body'],
-                'updated_at'  => now(),
+                'updated_at'  => now()->toDateString(),
             ]);
 
-        return redirect()->route('blog.details.show', ['id' => $blog->id])
-            ->with('success', "Blog '{$validated['input_title']}' updated!");
-    }
+        // 2. Paste the tag-sync snippet RIGHT HERE (after updating blogs, before redirect)
+        $blogKey = (int) ($validated['input_author'] ?? $blog->user_id ?? $blog->id);
 
+        $tagIds = collect($validated['tags'] ?? $request->input('tags', []))
+            ->map(fn($id) => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+
+        DB::table('blog_tag')->where('blog_id', $blogKey)->delete();
+
+        if (!empty($tagIds)) {
+            $pivotRows = array_map(fn($tagId) => [
+                'blog_id' => $blogKey,
+                'tag_id'  => $tagId,
+            ], $tagIds);
+
+            DB::table('blog_tag')->insert($pivotRows);
+        }
+
+        // 3. Redirect after syncing tags
+        return redirect()->route('blogs.show')->with('success', 'Blog updated!');
+    }
     // Blog Details ------------------
     public function showBlogDetails($id)
     {

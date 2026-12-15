@@ -75,24 +75,18 @@
                 required>{{ old('input_body', $blog->body) }}</textarea>
         </div>
 
-        @php
-        $selectedTagIds = collect(old('tags', $blog->tags->pluck('id')->all()))
-        ->map(fn ($id) => (int) $id)
-        ->all();
-        @endphp
-
         <div class="mb-4">
             <label class="form-label d-block">Tags</label>
             <div class="d-flex flex-wrap gap-3">
                 @foreach ($tags ?? [] as $tag)
+                @php $label = ltrim($tag->name, '#'); @endphp
                 <div class="form-check">
                     <input class="form-check-input"
                         type="checkbox"
                         name="tags[]"
                         id="tag_{{ $tag->id }}"
                         value="{{ $tag->id }}"
-                        {{ in_array((int) $tag->id, $selectedTagIds, true) ? 'checked' : '' }}>
-                    @php $label = ltrim($tag->name, '#'); @endphp
+                        @checked(in_array((int) $tag->id, $selectedTagIds ?? [], true))>
                     <label class="form-check-label" for="tag_{{ $tag->id }}">
                         #{{ $label }}
                     </label>
