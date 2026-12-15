@@ -127,35 +127,22 @@ class UserController extends Controller
             '<p><br><strong><b><em><i><s><del><a><h1><h2><h3><h4><h5><h6><blockquote><ul><ol><li>'
         );
 
-        $blogId = (int) $validated['input_author'];
-
         $tagIds = collect($validated['tags'] ?? [])
             ->map(fn($id) => (int) $id)
             ->unique()
             ->values()
             ->all();
 
-        DB::transaction(function () use ($validated, $cleanBody, $blogId, $tagIds) {
-            DB::table('blogs')->insert([
-                'user_id'     => $blogId,
+        DB::transaction(function () use ($validated, $cleanBody, $tagIds) {
+            $blog = Blog::create([
+                'user_id'     => (int) $validated['input_author'],
                 'category_id' => $validated['input_cat'] ?? null,
                 'title'       => $validated['input_title'],
                 'description' => $validated['input_description'] ?? null,
                 'body'        => $cleanBody,
-                'created_at'  => now()->toDateString(),
-                'updated_at'  => now()->toDateString(),
             ]);
 
-            DB::table('blog_tag')->where('blog_id', $blogId)->delete();
-
-            if (!empty($tagIds)) {
-                $pivotRows = array_map(fn($tagId) => [
-                    'blog_id' => $blogId,
-                    'tag_id'  => $tagId,
-                ], $tagIds);
-
-                DB::table('blog_tag')->insert($pivotRows);
-            }
+            $blog->tags()->sync($tagIds);
         });
 
         return redirect()->route('blogs.show')->with('success', 'Blog published!');
@@ -210,22 +197,22 @@ class UserController extends Controller
     {
         Log::info("===== inside Edit Blog Page, ID = {$id} =====");
 
-        $blog = Blog::with('tags')->findOrFail($id);
-        $Users = User::whereNull('deleted_at')->orderBy('name')->get();
-        $Categories = Category::orderBy('name')->get();
-        $tags = DB::table('tags')->orderBy('name')->get();
+            $blog = Blog::with('tags')->findOrFail($id);
+            $Users = User::whereNull('deleted_at')->orderBy('name')->get();
+            $Categories = Category::orderBy('name')->get();
+            $tags = DB::table('tags')->orderBy('name')->get();
 
-        $blogKey = $blog->user_id ?? $blog->id;
-        $attachedIds = DB::table('blog_tag')
-            ->where('blog_id', $blogKey)
-            ->pluck('tag_id')
-            ->all();
+            $blogKey = $blog->user_id ?? $blog->id;
+            $attachedIds = DB::table('blog_tag')
+                ->where('blog_id', $blogKey)
+                ->pluck('tag_id')
+                ->all();
 
         $selectedTagIds = collect(old('tags', $attachedIds))
             ->map(fn($tagId) => (int) $tagId)
             ->all();
 
-        return view('user.editblog', compact('blog', 'Users', 'Categories', 'tags', 'selectedTagIds'));
+            return view('user.editblog', compact('blog', 'Users', 'Categories', 'tags', 'selectedTagIds'));
     }
 
 
