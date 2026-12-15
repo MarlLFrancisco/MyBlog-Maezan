@@ -3,7 +3,6 @@
     <div class="container-fluid">
           <!-- logo -->
           <a class="navbar-brand" href="#">
-              <img src="/ninjago/logo.svg" alt="ninjago logo" style="filter: brightness(0) invert(1);">
               <b>MyBlog</b>
           </a>
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Blog;
+use App\Models\Comment;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -50,7 +51,7 @@ class UserController extends Controller
         Log::info("===== called addBlog() =====");
 
         Blog::create ([
-            'User_id' => $request->input('input_author'),
+            'user_id' => $request->input('input_author'),
             'title' => $request->input('input_title'),
             'description' => $request->input('input_description'),
             'body' => $request->input('input_body')
@@ -69,28 +70,60 @@ class UserController extends Controller
         return view('user.blogs', compact('Blogs'));
     }
 
-    public function showBlogDetails($id) {
-        Log::info("===== inside Blog ID = " . $id . " =====");
-
-        $Blogs = Blog::findOrFail($id);
-
-        return view('user.blogdetails', compact('Blogs'));
-    }
-
     public function deleteBlog($id){
+        Log::info("===== inside Delete Blog ID = " . $id . " =====");
+
         $blog=Blog::findOrFail($id);
         $blog->delete();
 
         return redirect()->route('blogs.show')->with('success', "Ang blog na '{$blog->title}' ay nalipat na sa Trash!");
     }
 
-    /*PA COMMENT OUT NALANG KAPAG NAKAGAWA NA FOR COMMENTS(PATI MODEL)
+    // Blog Details ------------------
+    public function showBlogDetails($id) {
+        Log::info("===== inside Blog, ID = " . $id . " =====");
+
+        $Blogs = Blog::with(['user', 'category', 'tags', 'comment.user'])->findOrFail($id);
+
+        $users = User::all();
+
+        return view('user.blogdetails', compact('Blogs', 'users'));
+    }
+
+    public function addComment(Request $request, $id){
+        Log::info("===== called addComment() =====");
+
+        Comment::create ([
+            'blog_id' => $id,
+            'user_id' => $request->input('input_commenter'),
+            'text' => $request->input('input_text')
+        ]);
+
+        return redirect()->back();
+    }
+
     public function deleteComment($id){
         $comment = Comment::findOrFail($id);
         $comment->delete();
         
-        return back()->with('success', 'Comment deleted successfully!');}
-    */
+        return back()->with('success', 'Comment deleted successfully!');
+    }
+
+    //  Ezekiel, pwede mo to gamitin sa create/edit blog (kaya mo na yan)
+    //     $blog = Blog::create([
+    //         'user_id'     => $request->user_id,
+    //         'category_id' => $request->category_id, // can be null
+    //         'title'       => $request->title,
+    //         'body'        => $request->body,
+    //     ]);
+
+    //     // Attach selected tags to the pivot table (e.g., from checkboxes or multi-select)
+    //     if ($request->has('tags')) {
+    //         $blog->tags()->attach($request->tags); // expects an array of tag IDs like [1, 3]
+    //     }
+
+    //     return redirect()->route('blogs.index');
+
 
     
     // TRASH ----------------------------------------------
