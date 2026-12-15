@@ -3,7 +3,7 @@
 @section('title', "MyBlog: " . $Blogs->title)
 
 @section('content')
-<div class="container py-4">
+<div class="container pb-4">
     <div class="row justify-content-center">
         <div class="col-12 col-lg-10">
 
@@ -53,7 +53,7 @@
                          <div class="d-flex justify-content-between align-items-start mb-1">
                               <div>
                                    <span class="fw-bold">{{ $comment->user?->name ?? 'Anonymous' }}</span>
-                                   <span class="text-muted small ms-1">&middot; {{ $comment->created_at?->diffForHumans() }}</span>
+                                   <span class="text-muted small ms-1">&middot; {{$comment->created_at?->diffForHumans() }}</span>
                               </div>
 
                               <form action="{{ route('comments.delete', $comment->id) }}" method="POST" class="d-inline">
@@ -72,22 +72,39 @@
                <p class="text-muted small mb-3">No comments yet. Be the first to comment!</p>
                @endforelse
 
+            @if (session('success'))
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    {{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            @endif
+
             <div class="card border rounded-3 mt-4">
                 <div class="card-body p-4">
                     <form action="{{ route('comment.submit', $Blogs->id) }}" method="POST">
                         @csrf
 
                         <div class="mb-3">
-                            <select name="input_commenter" class="form-select w-auto mw-100" required>
+                            <select name="input_commenter" class="form-select w-auto mw-100 @error('input_commenter') is-invalid @enderror">
                                 <option value="" disabled selected>Comment as...</option>
                                 @foreach($users as $user)
-                                    <option value="{{ $user->id }}">{{ $user->name }}</option>
+                                    <option value="{{ $user->id }}" {{ old('input_commenter') == $user->id ? 'selected' : '' }}>
+                                        Comment as... {{ $user->name }}
+                                    </option>
                                 @endforeach
                             </select>
+
+                            @error('input_commenter')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="mb-3">
-                            <textarea name="input_text" class="form-control" rows="3" placeholder="Isulat ang comment" required></textarea>
+                            <textarea name="input_text" class="form-control @error('input_text') is-invalid @enderror" rows="3" placeholder="Isulat ang comment" required>{{ old('input_text') }}</textarea>
+                        
+                            @error('input_text')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <button type="submit" class="btn btn-dark px-4">
