@@ -10,7 +10,6 @@ class Blog extends Model
 
 {
     protected $table = 'blogs';
-    protected $primaryKey = 'blogs_id';
     public $incrementing = true;
     protected $keyType = 'int';
 

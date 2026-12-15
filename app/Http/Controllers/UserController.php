@@ -51,7 +51,7 @@ class UserController extends Controller
 
         $statuses = Status::all();
 
-        return view('user.form', compact('statuses'));
+        return view('user.userform', compact('statuses'));
     }
 
     public function addUser(UserRequest $request)
@@ -76,7 +76,7 @@ class UserController extends Controller
         $user = User::findOrFail($id);
         $statuses = Status::all();
 
-        return view('user.form', compact('user', 'statuses'));
+        return view('user.userform', compact('user', 'statuses'));
     }
 
     public function updateUser(UserRequest $request, $id)

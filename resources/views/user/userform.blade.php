@@ -20,7 +20,7 @@
                @endif
 
                <div class="mb-3">
-                    <label for="name" class="form-label text-muted small">Name</label>
+                    <label for="name" class="form-label text-muted small">Name<span class="text-danger">*</span></label>
                     <input
                         type="text" id="name" name="name" class="form-control @error('name') is-invalid @enderror"
                         value="{{ old('name', $user->name ?? '') }}">
@@ -31,7 +31,7 @@
                </div>
 
                <div class="mb-3">
-                    <label for="email" class="form-label text-muted small">Email</label>
+                    <label for="email" class="form-label text-muted small">Email<span class="text-danger">*</span></label>
                     <input
                         type="email" id="email" name="email" class="form-control @error('email') is-invalid @enderror"
                         value="{{ old('email', $user->email ?? '') }}" >

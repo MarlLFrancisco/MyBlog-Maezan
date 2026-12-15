@@ -16,7 +16,7 @@
 
      <div class="col-sm-1 col-md-1 col-lg-1 px-1 py-2">
           <div class="d-flex justify-content-center align-items-center h-100">
-               <a href="{{ route('users.show') }}" class="btn btn-danger form-button shadow-sm rounded-2"> Add User </a>
+               <a href="{{ route('user.create.show') }}" class="btn btn-danger form-button shadow-sm rounded-2"> Add User </a>
           </div>
      </div>
 </div>
