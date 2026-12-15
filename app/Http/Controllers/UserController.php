@@ -29,6 +29,13 @@ class UserController extends Controller
         return redirect()->route('users.show')->with('success', "User {$User->name} Saved!");
     }
 
+    public function deleteUser($id){
+        $user=User::findOrFail($id);
+        $user->delete();
+
+        return redirect()->route('users.show')->with('success', "Si {$user->name} ay nalipat na sa Trash!");
+    }
+
 
     // NEW BLOG -------------------------------------------
     public function showNewBlog() {
@@ -69,10 +76,56 @@ class UserController extends Controller
 
         return view('user.blogdetails', compact('Blogs'));
     }
+
+    public function deleteBlog($id){
+        $blog=Blog::findOrFail($id);
+        $blog->delete();
+
+        return redirect()->route('blogs.show')->with('success', "Ang blog na '{$blog->title}' ay nalipat na sa Trash!");
+    }
+
+    /*PA COMMENT OUT NALANG KAPAG NAKAGAWA NA FOR COMMENTS(PATI MODEL)
+    public function deleteComment($id){
+        $comment = Comment::findOrFail($id);
+        $comment->delete();
+        
+        return back()->with('success', 'Comment deleted successfully!');}
+    */
+
     
     // TRASH ----------------------------------------------
     public function showTrash() {
         Log::info('===== inside Trash =====');
-        return view('user.trash');
+        $deletedUsers=User::onlyTrashed()->get();
+        $deletedBlogs=Blog::onlyTrashed()->with('User')->get();
+        
+        return view('user.trash', compact('deletedUsers', 'deletedBlogs'));
+    }
+    public function restoreUser($id){
+        $user=User::onlyTrashed()->findOrFail($id);
+        $user->restore();
+
+        return redirect()->route('trash.show')->with('success', "Ang '{$user->name}' ay na-restore na!");
+    }
+
+    public function restoreBlog($id){
+        $blog=Blog::onlyTrashed()->findOrFail($id);
+        $blog->restore();
+
+        return redirect()->route('trash.show')->with('success', "Ang '{$blog->title}' ay na-restore na!");
+    }
+
+    public function forceDeleteUser($id){
+        $user = User::withTrashed()->findOrFail($id);
+        $user->forceDelete();
+
+        return redirect()->route('trash.show');
+    }
+
+    public function forceDeleteBlog($id){
+        $blog = Blog::withTrashed()->findOrFail($id);
+        $blog->forceDelete();
+
+        return redirect()->route('trash.show');
     }
 }
