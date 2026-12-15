@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\UserRequest;
+use App\Http\Requests\Blogrequest;
 use App\Models\Blog;
+use App\Models\Category;
 use App\Models\Comment;
 use App\Models\Status;
 use App\Models\User;
@@ -43,7 +45,8 @@ class UserController extends Controller
     }
 
     // Create user
-    public function showCreateUser() {
+    public function showCreateUser()
+    {
         Log::info("===== inside Create User Page =====");
 
         $statuses = Status::all();
@@ -51,9 +54,10 @@ class UserController extends Controller
         return view('user.form', compact('statuses'));
     }
 
-    public function addUser(UserRequest $request) {
+    public function addUser(UserRequest $request)
+    {
         Log::info("===== called addUser() =====");
-       
+
         $validated = $request->validated();
 
         $User = User::create([
@@ -65,7 +69,8 @@ class UserController extends Controller
     }
 
     // Edit user
-    public function showEditUser($id) {
+    public function showEditUser($id)
+    {
         Log::info("===== inside Edit User Page =====");
 
         $user = User::findOrFail($id);
@@ -74,13 +79,13 @@ class UserController extends Controller
         return view('user.form', compact('user', 'statuses'));
     }
 
-    public function updateUser(UserRequest $request, $id) {
+    public function updateUser(UserRequest $request, $id)
+    {
         $User = User::findOrFail($id);
 
         $User->update($request->validated());
 
         return redirect()->route('users.show')->with('success', "User {$User->name} updated!");
-
     }
 
     public function deleteUser($id)
@@ -104,28 +109,27 @@ class UserController extends Controller
         Log::info("===== inside Create Page =====");
 
         $Users = User::with('blog')->get();
+        $Categories = Category::all();
 
-        return view('user.newblog', compact('Users'));
+        return view('user.newblog', compact('Users', 'Categories'));
     }
 
-    public function addNewBlog(Request $request)
+    public function addNewBlog(Blogrequest $request)
     {
-        Log::info("===== called addBlog() =====");
+        Log::info('===== called addBlog() =====');
 
-        $validated = $request->validate([
-            'input_author' => ['required', 'integer', 'exists:users,id'],
-            'input_title' => ['required', 'string', 'max:255'],
-            'input_description' => ['nullable', 'string'],
-            'input_body' => ['required', 'string'],
-        ]);
+        $validated = $request->validated();
 
-        Blog::create([
-            'user_id' => $validated['input_author'],
-            'title' => $validated['input_title'],
+        DB::table('blogs')->insert([
+            'user_id'     => $validated['input_author'],
+            'category_id' => $validated['input_cat'] ?? null,
+            'title'       => $validated['input_title'],
             'description' => $validated['input_description'] ?? null,
-            'body' => $validated['input_body'],
+            'body'        => $validated['input_body'],
+            'created_at'  => now()->toDateString(),
         ]);
-        return redirect()->route('blogs.show');
+
+        return redirect()->route('blogs.show')->with('success', 'Blog published!');
     }
 
 
@@ -148,8 +152,44 @@ class UserController extends Controller
         return redirect()->route('blogs.show')->with('success', "Ang blog na '{$blog->title}' ay nalipat na sa Trash!");
     }
 
+    // EDIT BLOG ------------------------------------------
+    public function showEditBlog($id)
+    {
+        Log::info("===== inside Edit Blog Page, ID = {$id} =====");
+
+        $blog = Blog::findOrFail($id);
+        $Users = User::orderBy('name')->get();
+        $Categories = Category::all();
+
+        return view('user.editblog', compact('blog', 'Users', 'Categories'));
+    }
+
+
+    public function updateBlog(BlogRequest $request, $id)
+    {
+        Log::info("===== called updateBlog(), ID = {$id} =====");
+
+        $blog = Blog::findOrFail($id);
+        $validated = $request->validated();
+
+        DB::table('blogs')
+            ->where('blogs_id', $blog->blogs_id)
+            ->update([
+                'user_id'     => $validated['input_author'],
+                'category_id' => $validated['input_cat'] ?? null,
+                'title'       => $validated['input_title'],
+                'description' => $validated['input_description'] ?? null,
+                'body'        => $validated['input_body'],
+                'updated_at'  => now(),
+            ]);
+
+        return redirect()->route('blog.details.show', ['id' => $blog->blogs_id])
+            ->with('success', "Blog '{$validated['input_title']}' updated!");
+    }
+
     // Blog Details ------------------
-    public function showBlogDetails($id) {
+    public function showBlogDetails($id)
+    {
         Log::info("===== inside Blog, ID = " . $id . " =====");
 
         $Blogs = Blog::with(['user', 'category', 'tags', 'comment.user'])->findOrFail($id);
@@ -159,7 +199,8 @@ class UserController extends Controller
         return view('user.blogdetails', compact('Blogs', 'users'));
     }
 
-    public function addComment(Request $request, $id) {
+    public function addComment(Request $request, $id)
+    {
         Log::info("===== called addComment() =====");
 
         $validated = $request->validate(
@@ -185,10 +226,11 @@ class UserController extends Controller
         return redirect()->back()->with('success', 'Comment posted successfully!');
     }
 
-    public function deleteComment($id){
+    public function deleteComment($id)
+    {
         $comment = Comment::findOrFail($id);
         $comment->delete();
-        
+
         return back()->with('success', 'Comment deleted successfully!');
     }
 

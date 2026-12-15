@@ -12,7 +12,7 @@ Route::get('/', function () {
 
 // ASSIGNMENT 2 ----------------------------------------------------------------------------
 // Look for UserController.php 
-Route::group(['prefix' => '/myblog'], function() {
+Route::group(['prefix' => '/myblog'], function () {
     Route::get('/users', [UserController::class, 'showUsers'])->name('users.show');
     Route::delete('/users/{id}', [UserController::class, 'deleteUser'])->name('users.delete');
 
@@ -28,15 +28,20 @@ Route::group(['prefix' => '/myblog'], function() {
     Route::get('/newblog', [UserController::class, 'showNewBlog'])->name('newblog.show');
     Route::post('/newblog', [UserController::class, 'addNewBlog'])->name('newblog.submit');
 
+    // EDIT BLOG ------------------------------------------
+    Route::get('/blogs/{id}/edit', [UserController::class, 'showEditBlog'])->name('blog.edit.show');
+    Route::put('/blogs/{id}', [UserController::class, 'updateBlog'])->name('blog.update');
+
     // BLOGS ----------------------------------------------
     Route::get('/blogs', [UserController::class, 'showBlogs'])->name('blogs.show');
-    Route::delete('blogs/{id}', [UserController::class, 'deleteBlog'])->name('blogs.delete');
+    Route::delete('/blogs/{id}', [UserController::class, 'deleteBlog'])->name('blogs.delete');
 
     // blogs details
     Route::get('/blogs/{id}', [UserController::class, 'showBlogDetails'])->name('blog.details.show');
     Route::post('/blogs/{id}', [UserController::class, 'addComment'])->name('comment.submit');
     Route::delete('/comments/{id}', [UserController::class, 'deleteComment'])->name('comments.delete');
-    
+
+
     Route::get('/blogs', [UserController::class, 'showBlogs'])->name('blogs.show');
     Route::delete('blogs/{id}', [UserController::class, 'deleteBlog'])->name('blogs.delete');
 

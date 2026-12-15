@@ -6,7 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Blog extends Model
+
+
 {
+    protected $table = 'blogs';
+    protected $primaryKey = 'blogs_id';
+    public $incrementing = true;
+    protected $keyType = 'int';
+
+
     protected $fillable = [
         'user_id',
         'category_id',
@@ -29,12 +37,14 @@ class Blog extends Model
         return $this->belongsToMany(Tag::class, 'blog_tag', 'blog_id', 'tag_id');
     }
 
-    public function User() {
+    public function User()
+    {
         // 2nd arg is FK, 3rd arg is nusers PK
         return $this->belongsTo(User::class, 'user_id', 'id')->withTrashed();
     }
 
-    public function Comment() {
+    public function Comment()
+    {
         // a blog can have many or no comments
         return $this->hasMany(Comment::class, 'blog_id')->latest();
     }
