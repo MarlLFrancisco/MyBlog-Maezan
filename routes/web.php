@@ -25,8 +25,8 @@ Route::group(['prefix' => '/myblog'], function () {
     Route::put('/users/{id}', [UserController::class, 'updateUser'])->name('user.update');
 
     // NEW BLOG -------------------------------------------
-    Route::get('/newblog', [UserController::class, 'showNewBlog'])->name('newblog.show');
-    Route::post('/newblog', [UserController::class, 'addNewBlog'])->name('newblog.submit');
+    Route::get('/blogs/create', [UserController::class, 'showNewBlog'])->name('newblog.show');
+    Route::post('/blogs/create', [UserController::class, 'addNewBlog'])->name('newblog.submit');
 
     // EDIT BLOG ------------------------------------------
     Route::get('/blogs/{id}/edit', [UserController::class, 'showEditBlog'])->name('blog.edit.show');

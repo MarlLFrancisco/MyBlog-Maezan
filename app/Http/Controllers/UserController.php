@@ -175,8 +175,7 @@ class UserController extends Controller
             $q->where('category_id', (int) $request->input('category'));
         });
 
-        // If `blogs` has no `created_at` column, change latest() to latest('user_id')
-        $Blogs = $query->latest()->paginate(9)->withQueryString();
+        $Blogs = $query->latest()->select('blogs.*')->paginate(9)->withQueryString();
         $users = User::orderBy('name')->get();
         $categories = Category::orderBy('name')->get();
 
@@ -227,37 +226,24 @@ class UserController extends Controller
             '<p><br><strong><b><em><i><s><del><a><h1><h2><h3><h4><h5><h6><blockquote><ul><ol><li>'
         );
 
-        $blogKey = (int) $blog->getKey();
-        $newUserId = (int) ($validated['input_author'] ?? $blogKey);
-
         $tagIds = collect($validated['tags'] ?? $request->input('tags', []))
             ->map(fn($tagId) => (int) $tagId)
             ->unique()
             ->values()
             ->all();
 
-        DB::transaction(function () use ($validated, $cleanBody, $blogKey, $newUserId, $tagIds) {
-            DB::table('blogs')
-                ->where('user_id', $blogKey)
-                ->update([
-                    'user_id'     => $newUserId,
-                    'category_id' => $validated['input_cat'] ?? null,
-                    'title'       => $validated['input_title'],
-                    'description' => $validated['input_description'] ?? null,
-                    'body'        => $cleanBody,
-                    'updated_at'  => now()->toDateString(),
-                ]);
+        DB::transaction(function () use ($blog, $validated, $cleanBody, $tagIds) {
+            // Updates only this blog and sets updated_at automatically
+            $blog->update([
+                'user_id'     => (int) ($validated['input_author'] ?? $blog->user_id),
+                'category_id' => $validated['input_cat'] ?? null,
+                'title'       => $validated['input_title'],
+                'description' => $validated['input_description'] ?? null,
+                'body'        => $cleanBody,
+            ]);
 
-            DB::table('blog_tag')->where('blog_id', $newUserId)->delete();
-
-            if (!empty($tagIds)) {
-                $pivotRows = array_map(fn($tagId) => [
-                    'blog_id' => $newUserId,
-                    'tag_id'  => $tagId,
-                ], $tagIds);
-
-                DB::table('blog_tag')->insert($pivotRows);
-            }
+            // Deletes old tags for $blog->id and attaches the new ones in blog_tag
+            $blog->tags()->sync($tagIds);
         });
 
         return redirect()->route('blogs.show')->with('success', 'Blog updated!');
