@@ -200,11 +200,9 @@ class UserController extends Controller
         $Categories = Category::orderBy('name')->get();
         $tags = DB::table('tags')->orderBy('name')->get();
 
-        $blogKey = $blog->user_id ?? $blog->id;
-        $attachedIds = DB::table('blog_tag')
-            ->where('blog_id', $blogKey)
-            ->pluck('tag_id')
-            ->all();
+        $attachedIds = method_exists($blog, 'tags')
+            ? $blog->tags->pluck('id')->all()
+            : DB::table('blog_tag')->where('blog_id', $blog->id)->pluck('tag_id')->all();
 
         $selectedTagIds = collect(old('tags', $attachedIds))
             ->map(fn($tagId) => (int) $tagId)
@@ -225,36 +223,34 @@ class UserController extends Controller
             '<p><br><strong><b><em><i><s><del><a><h1><h2><h3><h4><h5><h6><blockquote><ul><ol><li>'
         );
 
-        $blogKey = (int) $blog->getKey();
-        $newUserId = (int) ($validated['input_author'] ?? $blogKey);
-
         $tagIds = collect($validated['tags'] ?? $request->input('tags', []))
             ->map(fn($tagId) => (int) $tagId)
             ->unique()
             ->values()
             ->all();
 
-        DB::transaction(function () use ($validated, $cleanBody, $blogKey, $newUserId, $tagIds) {
-            DB::table('blogs')
-                ->where('user_id', $blogKey)
-                ->update([
-                    'user_id'     => $newUserId,
-                    'category_id' => $validated['input_cat'] ?? null,
-                    'title'       => $validated['input_title'],
-                    'description' => $validated['input_description'] ?? null,
-                    'body'        => $cleanBody,
-                    'updated_at'  => now()->toDateString(),
-                ]);
+        DB::transaction(function () use ($validated, $cleanBody, $blog, $tagIds) {
+            $blog->update([
+                'user_id'     => (int) ($validated['input_author'] ?? $blog->user_id),
+                'category_id' => $validated['input_cat'] ?? null,
+                'title'       => $validated['input_title'],
+                'description' => $validated['input_description'] ?? null,
+                'body'        => $cleanBody,
+            ]);
 
-            DB::table('blog_tag')->where('blog_id', $newUserId)->delete();
+            if (method_exists($blog, 'tags')) {
+                $blog->tags()->sync($tagIds);
+            } else {
+                DB::table('blog_tag')->where('blog_id', $blog->id)->delete();
 
-            if (!empty($tagIds)) {
-                $pivotRows = array_map(fn($tagId) => [
-                    'blog_id' => $newUserId,
-                    'tag_id'  => $tagId,
-                ], $tagIds);
+                if (!empty($tagIds)) {
+                    $pivotRows = array_map(fn($tagId) => [
+                        'blog_id' => $blog->id,
+                        'tag_id'  => $tagId,
+                    ], $tagIds);
 
-                DB::table('blog_tag')->insert($pivotRows);
+                    DB::table('blog_tag')->insert($pivotRows);
+                }
             }
         });
 
@@ -339,7 +335,7 @@ class UserController extends Controller
         $user = User::withTrashed()->findOrFail($id);
         $user->forceDelete();
 
-        return redirect()->route('trash.show')->with('success', "Na-delete na ang user permanently!");;
+        return redirect()->route('trash.show')->with('success', "Na-delete na ang user permanently!");
     }
 
     public function forceDeleteBlog($id)

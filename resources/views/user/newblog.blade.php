@@ -3,6 +3,18 @@
 @section('title', "MyBlog: New Blog")
 
 @section('content')
+<style>
+    #body_editor i, #body_editor em { font-style: italic; }
+    #body_editor s, #body_editor strike, #body_editor del { text-decoration: line-through; }
+    #body_editor b, #body_editor strong { font-weight: 700; }
+    #body_editor blockquote {
+        border-left: 3px solid #adb5bd;
+        padding-left: 0.75rem;
+        margin: 1rem 0;
+        color: #495057;
+    }
+</style>
+
 <h1>Create Blog</h1>
 
 @if ($errors->any())
@@ -122,12 +134,62 @@
           const hiddenInput = document.getElementById('input_body');
           if (!toolbar || !editor || !hiddenInput) return;
 
-          const syncToHidden = () => {
-               const plain = editor.textContent.replace(/\u00A0/g, ' ').trim();
-               hiddenInput.value = plain === '' ? '' : editor.innerHTML;
+          const cleanEmptyFormattingTags = (root) => {
+               root.querySelectorAll('b, strong, i, em, s, strike, del').forEach((el) => {
+                    const hasMedia = el.querySelector('img, video, iframe, svg');
+                    const text = el.textContent.replace(/\u00A0/g, '').trim();
+                    if (!hasMedia && text === '') {
+                         el.remove();
+                    }
+               });
           };
 
-          syncToHidden();
+          const normalizeStrikethrough = (root) => {
+               root.querySelectorAll('strike').forEach((el) => {
+                    const s = document.createElement('s');
+                    while (el.firstChild) {
+                         s.appendChild(el.firstChild);
+                    }
+                    el.replaceWith(s);
+               });
+
+               root.querySelectorAll('[style*="line-through"]').forEach((el) => {
+                    const s = document.createElement('s');
+                    while (el.firstChild) {
+                         s.appendChild(el.firstChild);
+                    }
+                    el.replaceWith(s);
+               });
+          };
+
+          const updateToolbarState = () => {
+               const boldBtn = toolbar.querySelector('[data-action="bold"]');
+               const italicBtn = toolbar.querySelector('[data-action="italic"]');
+               const strikeBtn = toolbar.querySelector('[data-action="strike"]');
+
+               const setActive = (btn, active) => {
+                    if (!btn) return;
+                    btn.classList.toggle('active', active);
+               };
+
+               try {
+                    setActive(boldBtn, document.queryCommandState('bold'));
+                    setActive(italicBtn, document.queryCommandState('italic'));
+                    setActive(strikeBtn, document.queryCommandState('strikeThrough'));
+               } catch (e) {}
+          };
+
+          const syncToHidden = (forSubmit = false) => {
+               if (forSubmit) {
+                    normalizeStrikethrough(editor);
+                    cleanEmptyFormattingTags(editor);
+               }
+               const plain = editor.textContent.replace(/\u00A0/g, ' ').trim();
+               hiddenInput.value = plain === '' ? '' : editor.innerHTML;
+               updateToolbarState();
+          };
+
+          syncToHidden(false);
 
           toolbar.querySelectorAll('button[data-action]').forEach((btn) => {
                btn.addEventListener('click', function() {
@@ -140,6 +202,7 @@
                          document.execCommand('italic', false, null);
                     } else if (action === 'strike') {
                          document.execCommand('strikeThrough', false, null);
+                         normalizeStrikethrough(editor);
                     } else if (action === 'link') {
                          const url = prompt('Enter URL:');
                          if (url) {
@@ -159,17 +222,29 @@
                          document.execCommand('redo', false, null);
                     }
 
-                    syncToHidden();
+                    syncToHidden(false);
                });
           });
 
-          editor.addEventListener('input', syncToHidden);
-          editor.addEventListener('keyup', syncToHidden);
-          editor.addEventListener('mouseup', syncToHidden);
+          editor.addEventListener('input', () => syncToHidden(false));
+          editor.addEventListener('keyup', () => syncToHidden(false));
+          editor.addEventListener('mouseup', () => syncToHidden(false));
+          document.addEventListener('selectionchange', () => {
+               if (document.activeElement === editor) {
+                    updateToolbarState();
+               }
+          });
 
           const form = hiddenInput.closest('form');
           if (form) {
-               form.addEventListener('submit', syncToHidden);
+               form.addEventListener('submit', function(e) {
+                    syncToHidden(true);
+                    if (!hiddenInput.value.trim()) {
+                         e.preventDefault();
+                         editor.focus();
+                         alert('Please enter blog content.');
+                    }
+               });
           }
      });
 </script>
