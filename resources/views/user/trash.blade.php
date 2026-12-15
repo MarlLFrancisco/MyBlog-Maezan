@@ -46,7 +46,7 @@
                </div>
                <div>
                     <a href="{{ route('trash.restoreBlog', $deletedBlog->id) }}" class="text-success me-3">Restore</a>
-                    <button type="button" class="btn btn-link text-danger" data-bs-toggle="modal" data-bs-target="#deleteBlogForeverModal{{ $deletedBlog->blogs_id }}">
+                    <button type="button" class="btn btn-link text-danger" data-bs-toggle="modal" data-bs-target="#deleteBlogForeverModal{{ $deletedBlog->id }}">
                          Delete Forever
                     </button>
                </div>

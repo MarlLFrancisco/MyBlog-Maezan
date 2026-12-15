@@ -160,14 +160,40 @@ class UserController extends Controller
 
         return redirect()->route('blogs.show')->with('success', 'Blog published!');
     }
+
+
     // BLOGS ----------------------------------------------
-    public function showBlogs()
+    public function showBlogs(Request $request)
     {
         Log::info("===== inside Blogs Page =====");
 
-        $Blogs = Blog::with('User', 'category')->get();
+        $query = Blog::with(['user', 'category']);
 
-        return view('user.blogs', compact('Blogs'));
+        $query->when($request->filled('q'), function ($q) use ($request) {
+            $escaped = addcslashes((string) $request->input('q'), '%_\\');
+            $search = '%' . $escaped . '%';
+
+            $q->where(function ($sub) use ($search) {
+                $sub->where('title', 'like', $search)
+                    ->orWhere('description', 'like', $search)
+                    ->orWhere('body', 'like', $search);
+            });
+        });
+
+        $query->when($request->filled('author'), function ($q) use ($request) {
+            $q->where('user_id', (int) $request->input('author'));
+        });
+
+        $query->when($request->filled('category'), function ($q) use ($request) {
+            $q->where('category_id', (int) $request->input('category'));
+        });
+
+        // If `blogs` has no `created_at` column, change latest() to latest('user_id')
+        $Blogs = $query->latest()->paginate(9)->withQueryString();
+        $users = User::orderBy('name')->get();
+        $categories = Category::orderBy('name')->get();
+
+        return view('user.blogs', compact('Blogs', 'users', 'categories'));
     }
 
 
@@ -203,47 +229,53 @@ class UserController extends Controller
     }
 
 
-    public function updateBlog(Blogrequest $request, $id) // or whatever your update method is named
+    public function updateBlog(Blogrequest $request, $id)
     {
         $validated = $request->validated();
 
         $blog = Blog::findOrFail($id);
 
-        // 1. Update the blog row first
-        DB::table('blogs')
-            ->where('user_id', $blog->getKey())
-            ->update([
-                'user_id'     => (int) ($validated['input_author'] ?? $blog->getKey()),
-                'category_id' => $validated['input_cat'] ?? null,
-                'title'       => $validated['input_title'],
-                'description' => $validated['input_description'] ?? null,
-                'body'        => $validated['input_body'],
-                'updated_at'  => now()->toDateString(),
-            ]);
+        $cleanBody = strip_tags(
+            $validated['input_body'],
+            '<p><br><strong><b><em><i><s><del><a><h1><h2><h3><h4><h5><h6><blockquote><ul><ol><li>'
+        );
 
-        // 2. Paste the tag-sync snippet RIGHT HERE (after updating blogs, before redirect)
-        $blogKey = (int) ($validated['input_author'] ?? $blog->user_id ?? $blog->id);
+        $blogKey = (int) $blog->getKey();
+        $newUserId = (int) ($validated['input_author'] ?? $blogKey);
 
         $tagIds = collect($validated['tags'] ?? $request->input('tags', []))
-            ->map(fn($id) => (int) $id)
+            ->map(fn($tagId) => (int) $tagId)
             ->unique()
             ->values()
             ->all();
 
-        DB::table('blog_tag')->where('blog_id', $blogKey)->delete();
+        DB::transaction(function () use ($validated, $cleanBody, $blogKey, $newUserId, $tagIds) {
+            DB::table('blogs')
+                ->where('user_id', $blogKey)
+                ->update([
+                    'user_id'     => $newUserId,
+                    'category_id' => $validated['input_cat'] ?? null,
+                    'title'       => $validated['input_title'],
+                    'description' => $validated['input_description'] ?? null,
+                    'body'        => $cleanBody,
+                    'updated_at'  => now()->toDateString(),
+                ]);
 
-        if (!empty($tagIds)) {
-            $pivotRows = array_map(fn($tagId) => [
-                'blog_id' => $blogKey,
-                'tag_id'  => $tagId,
-            ], $tagIds);
+            DB::table('blog_tag')->where('blog_id', $newUserId)->delete();
 
-            DB::table('blog_tag')->insert($pivotRows);
-        }
+            if (!empty($tagIds)) {
+                $pivotRows = array_map(fn($tagId) => [
+                    'blog_id' => $newUserId,
+                    'tag_id'  => $tagId,
+                ], $tagIds);
 
-        // 3. Redirect after syncing tags
+                DB::table('blog_tag')->insert($pivotRows);
+            }
+        });
+
         return redirect()->route('blogs.show')->with('success', 'Blog updated!');
     }
+
     // Blog Details ------------------
     public function showBlogDetails($id)
     {

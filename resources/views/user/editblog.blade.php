@@ -67,12 +67,32 @@
         </div>
 
         <div class="mb-3">
-            <label for="input_body" class="form-label">Body</label>
-            <textarea name="input_body"
+            <label for="body_editor" class="form-label">Body</label>
+
+            <div class="border rounded bg-white">
+                <div class="d-flex flex-wrap gap-1 p-2 border-bottom bg-light" id="editor_toolbar">
+                    <button type="button" class="btn btn-sm btn-outline-secondary fw-bold" data-action="bold" title="Bold" onmousedown="event.preventDefault()">B</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary fst-italic" data-action="italic" title="Italic" onmousedown="event.preventDefault()">I</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary text-decoration-line-through" data-action="strike" title="Strikethrough" onmousedown="event.preventDefault()">S</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-action="link" title="Link" onmousedown="event.preventDefault()">Link</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-action="heading" title="Heading" onmousedown="event.preventDefault()">H</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-action="quote" title="Quote" onmousedown="event.preventDefault()">&ldquo;&rdquo;</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-action="ul" title="Bullet List" onmousedown="event.preventDefault()">&bull; List</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-action="ol" title="Numbered List" onmousedown="event.preventDefault()">1. List</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-action="undo" title="Undo" onmousedown="event.preventDefault()">&#8630;</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-action="redo" title="Redo" onmousedown="event.preventDefault()">&#8631;</button>
+                </div>
+
+                <div id="body_editor"
+                    contenteditable="true"
+                    class="p-3"
+                    style="min-height: 200px; outline: none;">{!! old('input_body', old('body', $blog->body ?? '')) !!}</div>
+            </div>
+
+            <input type="hidden"
+                name="input_body"
                 id="input_body"
-                rows="6"
-                class="form-control"
-                required>{{ old('input_body', $blog->body) }}</textarea>
+                value="{{ old('input_body', old('body', $blog->body ?? '')) }}">
         </div>
 
         <div class="mb-4">
@@ -98,4 +118,64 @@
         <button type="submit" class="btn btn-primary">Update Blog</button>
     </form>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const toolbar = document.getElementById('editor_toolbar');
+        const editor = document.getElementById('body_editor');
+        const hiddenInput = document.getElementById('input_body');
+        if (!toolbar || !editor || !hiddenInput) return;
+
+        const syncToHidden = () => {
+            const plain = editor.textContent.replace(/\u00A0/g, ' ').trim();
+            hiddenInput.value = plain === '' ? '' : editor.innerHTML;
+        };
+
+        toolbar.querySelectorAll('button[data-action]').forEach((btn) => {
+            btn.addEventListener('click', function() {
+                const action = this.dataset.action;
+                editor.focus();
+
+                if (action === 'bold') {
+                    document.execCommand('bold', false, null);
+                } else if (action === 'italic') {
+                    document.execCommand('italic', false, null);
+                } else if (action === 'strike') {
+                    document.execCommand('strikeThrough', false, null);
+                } else if (action === 'link') {
+                    const url = prompt('Enter URL:');
+                    if (url) {
+                        document.execCommand('createLink', false, url.trim());
+                    }
+                } else if (action === 'heading') {
+                    document.execCommand('formatBlock', false, '<h2>');
+                } else if (action === 'quote') {
+                    document.execCommand('formatBlock', false, '<blockquote>');
+                } else if (action === 'ul') {
+                    document.execCommand('insertUnorderedList', false, null);
+                } else if (action === 'ol') {
+                    document.execCommand('insertOrderedList', false, null);
+                } else if (action === 'undo') {
+                    document.execCommand('undo', false, null);
+                } else if (action === 'redo') {
+                    document.execCommand('redo', false, null);
+                }
+
+                syncToHidden();
+            });
+        });
+
+        editor.addEventListener('input', syncToHidden);
+        editor.addEventListener('keyup', syncToHidden);
+        editor.addEventListener('mouseup', syncToHidden);
+
+        const form = hiddenInput.closest('form');
+        if (form) {
+            form.addEventListener('submit', function() {
+                syncToHidden();
+                console.log('Submitting input_body:', hiddenInput.value);
+            });
+        }
+    });
+</script>
 @endsection
