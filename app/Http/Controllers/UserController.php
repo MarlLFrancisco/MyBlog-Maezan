@@ -133,7 +133,7 @@ class UserController extends Controller
             ->values()
             ->all();
 
-        DB::transaction(function () use ($validated, $cleanBody, $tagIds) {
+        DB::transaction(function () use ($request, $validated, $cleanBody, $tagIds) {
             $blog = Blog::create([
                 'user_id'     => (int) $validated['input_author'],
                 'category_id' => $validated['input_cat'] ?? null,
@@ -141,10 +141,8 @@ class UserController extends Controller
                 'description' => $validated['input_description'] ?? null,
                 'body'        => $cleanBody,
             ]);
-
             $blog->tags()->sync($tagIds);
         });
-
         return redirect()->route('blogs.show')->with('success', 'Blog published!');
     }
 
@@ -197,22 +195,22 @@ class UserController extends Controller
     {
         Log::info("===== inside Edit Blog Page, ID = {$id} =====");
 
-            $blog = Blog::with('tags')->findOrFail($id);
-            $Users = User::whereNull('deleted_at')->orderBy('name')->get();
-            $Categories = Category::orderBy('name')->get();
-            $tags = DB::table('tags')->orderBy('name')->get();
+        $blog = Blog::with('tags')->findOrFail($id);
+        $Users = User::whereNull('deleted_at')->orderBy('name')->get();
+        $Categories = Category::orderBy('name')->get();
+        $tags = DB::table('tags')->orderBy('name')->get();
 
-            $blogKey = $blog->user_id ?? $blog->id;
-            $attachedIds = DB::table('blog_tag')
-                ->where('blog_id', $blogKey)
-                ->pluck('tag_id')
-                ->all();
+        $blogKey = $blog->user_id ?? $blog->id;
+        $attachedIds = DB::table('blog_tag')
+            ->where('blog_id', $blogKey)
+            ->pluck('tag_id')
+            ->all();
 
         $selectedTagIds = collect(old('tags', $attachedIds))
             ->map(fn($tagId) => (int) $tagId)
             ->all();
 
-            return view('user.editblog', compact('blog', 'Users', 'Categories', 'tags', 'selectedTagIds'));
+        return view('user.editblog', compact('blog', 'Users', 'Categories', 'tags', 'selectedTagIds'));
     }
 
 
