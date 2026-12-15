@@ -122,7 +122,7 @@ class UserController extends Controller
 
         DB::table('blogs')->insert([
             'user_id'     => $validated['input_author'],
-            'category_id' => $validated['input_cat'] ?? null,
+            'category_id' => $validated['input_cat'],
             'title'       => $validated['input_title'],
             'description' => $validated['input_description'] ?? null,
             'body'        => $validated['input_body'],
@@ -138,7 +138,7 @@ class UserController extends Controller
     {
         Log::info("===== inside Blogs Page =====");
 
-        $Blogs = Blog::with('User')->get();
+        $Blogs = Blog::with('User', 'category')->get();
 
         return view('user.blogs', compact('Blogs'));
     }

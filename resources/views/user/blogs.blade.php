@@ -17,9 +17,10 @@
                     <div class="card h-100">
                          <div class="card-body d-flex flex-column">
                               @if($blog->category)
-                                   <span class="badge bg-danger-subtle text-danger-emphasis align-self-start mb-2">
-                                        {{ $blog->category->name }}
-                                   </span>
+                              <span class="badge rounded-pill fw-medium px-3 py-2 align-self-start mb-2"
+                                        style="background-color: #eeedfe; color: #4c469c;">
+                                   {{ $blog->category->display_name }}
+                              </span>
                               @endif
 
                               <h5 class="card-title">
