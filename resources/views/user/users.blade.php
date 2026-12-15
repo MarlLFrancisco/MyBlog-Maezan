@@ -3,73 +3,95 @@
 @section('title', "MyBlog: Users")
 
 @section('content')
-     <h1>Users </h1>
+     <div class="row py-2 px-4">
+          <div class="col-sm-11 col-md-11 col-lg-11 px-5">
+               <h1>Users</h1>
 
-     <!-- per row -->
-     <div class = "row"> 
-          <!-- this gives margin space -->
-          <div class = "col-md-12 col-lg-12 col-sm-12"> 
-
-               @if (session('success'))
-                    <div class="alert alert-success border-3" role="alert">
-                         {{ session('success') }}
-                    </div>
+               @if (session('message'))
+               <div class="alert alert-success">
+                    {{ session('message') }}
+               </div>
                @endif
+          </div>
+     </div>
 
-               <form method="POST" action="{{route('user.submit')}}" class="row g-3 align-items-end">
-                    @csrf
 
-                    <div class="form-group col-sm-12 col-md-5 col-lg-5 col-form-label">
-                         <label for="lName"> Name </label>
-                         <input type="text" name="input_name" id="inputName" class="form-control border-dark border-3">
+     <form method="GET" action="{{route('users.show')}}">
+          @csrf
+          <div class="row py-3 px-4">
+               <div class="col-sm-6 col-md-7 col-lg-7">
+                    <div class="col-form-label d-flex justify-content-center">
+                         <input class="form-control me-2" type="search" name="q" value="{{ request('q') }}" placeholder="Search name or email..." aria-label="Search" />
                     </div>
+               </div>
 
-                    <div class="form-group col-sm-12 col-md-5 col-lg-5 col-form-label">
-                         <label for="lEMail"> Email </label>
-                         <input type="text" name="e_mail" id="inputEmail" class="form-control border-dark border-3">
+               <div class="col-sm-12 col-md-3 col-lg-3 ">
+                    <div class="col-form-label justify-content-center">
+                         <select class="form-select" aria-label="Default select example" name="status">
+                              <option value="" {{ request('status') === null || request('status') === '' ? 'selected' : '' }} disabled>--Select Status--</option>
+                              @foreach($status as $statuses)
+                              <option value="{{ $statuses->id }}" {{ (string) request('status') === (string) $statuses->id ? 'selected' : '' }}>{{ $statuses->name }}</option>
+                              @endforeach
+                         </select>
                     </div>
+               </div>
 
-                    <div class="form-group col-sm-12 col-md-2 col-lg-2 col-form-label d-flex justify-content-center">
-                         <button type="submit" class="btn btn-danger border-dark border-3"> Save User </button>
+               <div class="col-sm-6 col-md-1 col-lg-1 px-1 py-2">
+                    <div class="d-flex justify-content-center align-items-center h-100">
+                         <button type="Submit" class="btn btn-danger form-button shadow-sm rounded-2"> Filter </button>
                     </div>
-               </form>
+               </div>
+
+               <div class="col-sm-6 col-md-1 col-lg-1 px-1 py-2">
+                    <div class="d-flex justify-content-center align-items-center h-100">
+                         <a href="{{ route('users.show') }}" class="btn form-button shadow-sm rounded-2"> Reset </a>
+                    </div>
+               </div>
+          </div>
+     </form>
+
+     <div class=" row py-3 px-4">
+          <div class="col-sm-12 col-md-12 col-lg-12 py-3 px-3 shadow-sm rounded-2">
 
                <table class="table mt-3">
                     <thead>
                          <tr>
                               <th scope="col">Name</th>
                               <th scope="col">Email</th>
+                              <th scope="col">Status</th>
                               <th scope="col">Blogs</th>
+                              <th scope="col"></th>
                          </tr>
                     </thead>
                     <tbody>
                          @forelse($Users as $user)
-                              <tr>
-                                   <th>{{$user->name}}</th>
-                                   <td>{{$user->email}}</td>
-                                   <td>
-                                        <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis px-3 py-2">
-                                             {{ $user->blog_count }} {{ Str::plural('post', $user->blog_count) }}
-                                        </span>
-                                   </td>
-                                   <!-- PARA SA DELETE BUTTON TO TE, AYUSIN MO NALANG TO YOUR LIKING AND FORMATTING PERO ITO YUN
-                                   <td class="text-end">
-                                        <button type="button" class="btn btn-link text-danger" data-bs-toggle="modal" data-bs-target="#deleteUser{{ $user->id }}"> Delete </button>
+                         <tr>
+                              <th>{{ $user->name }}</th>
+                              <td>{{ $user->email }}</td>
+                              <td>{{ $user->status?->display_name ?? $user->status?->name ?? 'No Status' }}</td>
+                              <td>
+                                   <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis px-3 py-2">
+                                        {{ $user->blog_count }} {{ Str::plural('post', $user->blog_count) }}
+                                   </span>
+                              </td>
+                              <td class="text-end">
+                                   <a href="{{ route('users.edit', $user->id) }}" class="btn btn-link text-primary"> Edit </a>
+                              </td>
+                              <td class="text-end">
+                                   <button type="button" class="btn btn-link text-danger" data-bs-toggle="modal" data-bs-target="#deleteUser{{ $user->id }}"> Delete </button>
 
-                                        <x-delete
-                                             modalId="deleteUser{{ $user->id }}"
-                                             title="Delete user?"
-                                             :message="'Si '.$user->name.' ay ililipat na sa Trash. Puwede pa itong i-restore.'"
-                                             :action="route('users.delete', $user->id)"
-                                             buttonText="Delete"/>
-                                   </td>
-                                   -->
-
-                              </tr>
+                                   <x-delete
+                                        modalId="deleteUser{{ $user->id }}"
+                                        title="Delete user?"
+                                        :message="'Si '.$user->name.' ay ililipat na sa Trash. Puwede pa itong i-restore.'"
+                                        :action="route('users.delete', $user->id)"
+                                        buttonText="Delete" />
+                              </td>
+                         </tr>
                          @empty
-                              <tr>
-                                   <td colspan="3">No users found.</td>
-                              </tr>
+                         <tr>
+                              <td colspan="6" class="text-center">No users found.</td>
+                         </tr>
                          @endforelse
                     </tbody>
                </table>

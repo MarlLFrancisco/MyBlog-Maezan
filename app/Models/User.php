@@ -43,11 +43,4 @@ class User extends Authenticatable
     public function blog() {
         return $this->hasMany(Blog::class, 'user_id');
     }
-
-    // a user can have many or no comments
-    public function comments() {
-        return $this->hasMany(Comment::class, 'user_id');
-    }
-
-
 }

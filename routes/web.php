@@ -10,10 +10,9 @@ Route::get('/', function () {
         : redirect()->route('users.show');
 })->name('landing');
 
-// ASSIGNMENT 2 ===========================================
+// ASSIGNMENT 2 ----------------------------------------------------------------------------
 // Look for UserController.php 
 Route::group(['prefix' => '/myblog'], function() {
-    // USERS ----------------------------------------------
     Route::get('/users', [UserController::class, 'showUsers'])->name('users.show');
     Route::delete('/users/{id}', [UserController::class, 'deleteUser'])->name('users.delete');
 
@@ -38,12 +37,12 @@ Route::group(['prefix' => '/myblog'], function() {
     Route::post('/blogs/{id}', [UserController::class, 'addComment'])->name('comment.submit');
     Route::delete('/comments/{id}', [UserController::class, 'deleteComment'])->name('comments.delete');
     
+    Route::get('/blogs', [UserController::class, 'showBlogs'])->name('blogs.show');
+    Route::delete('blogs/{id}', [UserController::class, 'deleteBlog'])->name('blogs.delete');
 
-    // TRASH ---------------------------------------------
     Route::get('/trash', [UserController::class, 'showTrash'])->name('trash.show');
     Route::get('/trash/restore-user/{id}', [UserController::class, 'restoreUser'])->name('trash.restoreUser');
     Route::get('/trash/restore-blog/{id}', [UserController::class, 'restoreBlog'])->name('trash.restoreBlog');
     Route::delete('/trash/forceDeleteUser/{id}', [UserController::class, 'forceDeleteUser'])->name('trash.forceDeleteUser');
     Route::delete('/trash/forceDeleteBlog/{id}', [UserController::class, 'forceDeleteBlog'])->name('trash.forceDeleteBlog');
 });
-

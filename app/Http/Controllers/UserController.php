@@ -8,17 +8,38 @@ use App\Models\Comment;
 use App\Models\Status;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class UserController extends Controller
 {
     // USERS ----------------------------------------------
-    public function showUsers() {
+    public function showUsers(Request $request)
+    {
         Log::info("===== inside Users Page =====");
 
-        $Users = User::withCount('blog')->orderBy('name')->get();
+        $q = trim((string) $request->query('q', ''));
+        $statusId = $request->query('status');
 
-        return view('user.users', compact('Users'));
+        $Users = User::with('status')
+            ->withCount('blog')
+            ->when($q !== '', function ($query) use ($q) {
+                $term = '%' . mb_strtolower($q) . '%';
+
+                $query->where(function ($subQuery) use ($term) {
+                    $subQuery->whereRaw('LOWER(name) LIKE ?', [$term])
+                        ->orWhereRaw('LOWER(email) LIKE ?', [$term]);
+                });
+            })
+            ->when($request->filled('status'), function ($query) use ($statusId) {
+                $query->where('status_id', $statusId);
+            })
+            ->orderBy('name')
+            ->get();
+
+        $status = Status::all();
+
+        return view('user.users', compact('Users', 'status'));
     }
 
     // Create user
@@ -62,16 +83,24 @@ class UserController extends Controller
 
     }
 
-    public function deleteUser($id){
-        $user=User::findOrFail($id);
+    public function deleteUser($id)
+    {
+        $user = User::findOrFail($id);
         $user->delete();
 
         return redirect()->route('users.show')->with('success', "Si {$user->name} ay nalipat na sa Trash!");
     }
 
+    public function editUser($id)
+    {
+        $user = User::findOrFail($id);
+        return view('user.edit', compact('user'));
+    }
+
 
     // NEW BLOG -------------------------------------------
-    public function showNewBlog() {
+    public function showNewBlog()
+    {
         Log::info("===== inside Create Page =====");
 
         $Users = User::with('blog')->get();
@@ -79,22 +108,30 @@ class UserController extends Controller
         return view('user.newblog', compact('Users'));
     }
 
-    public function addNewBlog(Request $request) {
+    public function addNewBlog(Request $request)
+    {
         Log::info("===== called addBlog() =====");
 
-        Blog::create ([
-            'user_id' => $request->input('input_author'),
-            'title' => $request->input('input_title'),
-            'description' => $request->input('input_description'),
-            'body' => $request->input('input_body')
+        $validated = $request->validate([
+            'input_author' => ['required', 'integer', 'exists:users,id'],
+            'input_title' => ['required', 'string', 'max:255'],
+            'input_description' => ['nullable', 'string'],
+            'input_body' => ['required', 'string'],
         ]);
 
+        Blog::create([
+            'user_id' => $validated['input_author'],
+            'title' => $validated['input_title'],
+            'description' => $validated['input_description'] ?? null,
+            'body' => $validated['input_body'],
+        ]);
         return redirect()->route('blogs.show');
     }
 
 
     // BLOGS ----------------------------------------------
-    public function showBlogs() {
+    public function showBlogs()
+    {
         Log::info("===== inside Blogs Page =====");
 
         $Blogs = Blog::with('User')->get();
@@ -102,10 +139,10 @@ class UserController extends Controller
         return view('user.blogs', compact('Blogs'));
     }
 
-    public function deleteBlog($id){
-        Log::info("===== inside Delete Blog ID = " . $id . " =====");
 
-        $blog=Blog::findOrFail($id);
+    public function deleteBlog($id)
+    {
+        $blog = Blog::findOrFail($id);
         $blog->delete();
 
         return redirect()->route('blogs.show')->with('success', "Ang blog na '{$blog->title}' ay nalipat na sa Trash!");
@@ -155,53 +192,42 @@ class UserController extends Controller
         return back()->with('success', 'Comment deleted successfully!');
     }
 
-    //  Ezekiel, pwede mo to gamitin sa create/edit blog (kaya mo na yan)
-    //     $blog = Blog::create([
-    //         'user_id'     => $request->user_id,
-    //         'category_id' => $request->category_id, // can be null
-    //         'title'       => $request->title,
-    //         'body'        => $request->body,
-    //     ]);
 
-    //     // Attach selected tags to the pivot table (e.g., from checkboxes or multi-select)
-    //     if ($request->has('tags')) {
-    //         $blog->tags()->attach($request->tags); // expects an array of tag IDs like [1, 3]
-    //     }
-
-    //     return redirect()->route('blogs.index');
-
-
-    
     // TRASH ----------------------------------------------
-    public function showTrash() {
+    public function showTrash()
+    {
         Log::info('===== inside Trash =====');
-        $deletedUsers=User::onlyTrashed()->get();
-        $deletedBlogs=Blog::onlyTrashed()->with('User')->get();
-        
+        $deletedUsers = User::onlyTrashed()->get();
+        $deletedBlogs = Blog::onlyTrashed()->with('User')->get();
+
         return view('user.trash', compact('deletedUsers', 'deletedBlogs'));
     }
-    public function restoreUser($id){
-        $user=User::onlyTrashed()->findOrFail($id);
+    public function restoreUser($id)
+    {
+        $user = User::onlyTrashed()->findOrFail($id);
         $user->restore();
 
         return redirect()->route('trash.show')->with('success', "Ang '{$user->name}' ay na-restore na!");
     }
 
-    public function restoreBlog($id){
-        $blog=Blog::onlyTrashed()->findOrFail($id);
+    public function restoreBlog($id)
+    {
+        $blog = Blog::onlyTrashed()->findOrFail($id);
         $blog->restore();
 
         return redirect()->route('trash.show')->with('success', "Ang '{$blog->title}' ay na-restore na!");
     }
 
-    public function forceDeleteUser($id){
+    public function forceDeleteUser($id)
+    {
         $user = User::withTrashed()->findOrFail($id);
         $user->forceDelete();
 
         return redirect()->route('trash.show');
     }
 
-    public function forceDeleteBlog($id){
+    public function forceDeleteBlog($id)
+    {
         $blog = Blog::withTrashed()->findOrFail($id);
         $blog->forceDelete();
 
