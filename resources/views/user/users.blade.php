@@ -8,16 +8,24 @@
      <div class="col-sm-11 col-md-11 col-lg-11 px-5">
           <h1>Users</h1>
      </div>
+
+     <div class="col-sm-1 col-md-1 col-lg-1 px-1 py-2">
+          <div class="d-flex justify-content-center align-items-center h-100">
+               <a href="{{ route('users.show') }}" class="btn btn-danger form-button shadow-sm rounded-2"> Add User </a>
+          </div>
+     </div>
 </div>
 
 
-               @if (session('message'))
-               <div class="alert alert-success">
-                    {{ session('message') }}
-               </div>
-               @endif
+<div class="row py-2 px-4">
+     <div class="col-sm-12 col-md-12 col-lg-12 px-5">
+          @if (session('message'))
+          <div class="alert alert-success">
+               {{ session('message') }}
           </div>
+          @endif
      </div>
+</div>
 
 
      <form method="GET" action="{{route('users.show')}}">
@@ -79,7 +87,7 @@
                               </span>
                          </td>
                          <td class="text-end">
-                              <a href="{{ route('users.edit', $user->id) }}" class="btn btn-link text-primary"> Edit </a>
+                              <a href="{{ route('user.edit.show', $user->id) }}" class="btn btn-link text-primary"> Edit </a>
                          </td>
                          <td class="text-end">
                               <button type="button" class="btn btn-link text-danger" data-bs-toggle="modal" data-bs-target="#deleteUser{{ $user->id }}"> Delete </button>
