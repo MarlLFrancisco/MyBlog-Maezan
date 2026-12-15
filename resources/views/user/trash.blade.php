@@ -55,7 +55,7 @@
                modalId="deleteBlogForeverModal{{ $deletedBlog->id }}"
                title="Delete permanently?"
                :message="'Ang blog na '.$deletedBlog->title.' ni '.($deletedBlog->User?->name ?? 'Unknown User').' ay buburahin na permanently. Hindi na ito puwede pang i-restore.'"
-               :action="route('trash.forceDeleteBlog', $deletedBlog->blogs_id)"
+               :action="route('trash.forceDeleteBlog', $deletedBlog->id)"
                buttonText="Delete Forever"/>
           @empty
 

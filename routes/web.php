@@ -39,12 +39,10 @@ Route::group(['prefix' => '/myblog'], function () {
     // blogs details
     Route::get('/blogs/{id}', [UserController::class, 'showBlogDetails'])->name('blog.details.show');
     Route::post('/blogs/{id}', [UserController::class, 'addComment'])->name('comment.submit');
+    Route::delete('blogs/{id}', [UserController::class, 'deleteBlog'])->name('blogs.delete');
     Route::delete('/comments/{id}', [UserController::class, 'deleteComment'])->name('comments.delete');
 
-
-    Route::get('/blogs', [UserController::class, 'showBlogs'])->name('blogs.show');
-    Route::delete('blogs/{id}', [UserController::class, 'deleteBlog'])->name('blogs.delete');
-
+    // TRASH ---------------------------------------------
     Route::get('/trash', [UserController::class, 'showTrash'])->name('trash.show');
     Route::get('/trash/restore-user/{id}', [UserController::class, 'restoreUser'])->name('trash.restoreUser');
     Route::get('/trash/restore-blog/{id}', [UserController::class, 'restoreBlog'])->name('trash.restoreBlog');
