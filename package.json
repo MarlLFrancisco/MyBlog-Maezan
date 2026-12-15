@@ -20,6 +20,7 @@
         "@laravel/multiplex": "^0.4.1"
     },
     "dependencies": {
+        "bootstrap-icons": "^1.13.2",
         "icons": "^1.0.0"
     }
 }

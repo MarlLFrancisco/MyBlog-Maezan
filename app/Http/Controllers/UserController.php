@@ -62,6 +62,13 @@ class UserController extends Controller
         return view('user.blogs', compact('Blogs'));
     }
 
+    public function showBlogDetails($id) {
+        Log::info("===== inside Blog ID = " . $id . " =====");
+
+        $Blogs = Blog::findOrFail($id);
+
+        return view('user.blogdetails', compact('Blogs'));
+    }
     
     // TRASH ----------------------------------------------
     public function showTrash() {

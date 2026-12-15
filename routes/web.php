@@ -16,7 +16,12 @@ Route::group(['prefix' => '/myblog'], function() {
     Route::get('/newblog', [UserController::class, 'showNewBlog'])->name('newblog.show');
     Route::post('/newblog', [UserController::class, 'addNewBlog'])->name('newblog.submit');
 
+   
+
+    // MIDTERMS (CONT.)
     Route::get('/blogs', [UserController::class, 'showBlogs'])->name('blogs.show');
+    Route::get('/blogs/{id}', [UserController::class, 'showBlogDetails'])->name('blog.details.show');
 
     Route::get('/trash', [UserController::class, 'showTrash'])->name('trash.show');
 });
+

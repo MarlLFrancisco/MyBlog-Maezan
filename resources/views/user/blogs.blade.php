@@ -19,7 +19,9 @@
                     <tbody>
                          @forelse($Blogs as $blog)
                          <tr>
-                              <th>{{$blog->title}}</th>
+                              <th>
+                                   <a href="{{route('blog.details.show', $blog->id)}}"> {{$blog->title}}  </a>
+                              </th> 
                               <td>{{$blog->description}}</td>
                               <td>{{$blog->user->name}}</td>
                               <td>{{$blog->created_at->format('F jS')}}</td>
