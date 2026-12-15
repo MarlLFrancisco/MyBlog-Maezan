@@ -35,7 +35,7 @@
                               </h6>
 
                               <div class="text-end mt-auto">
-                                   <a href="#" class="card-link position-relative z-2">Edit</a>
+                                   <a href="{{ route('blog.edit.show', $blog->id) }}" class="card-link position-relative z-2">Edit</a>
                                    <button type="button" class="card-link btn btn-link text-danger position-relative z-2" data-bs-toggle="modal" data-bs-target="#deleteBlog{{ $blog->id }}">
                                         Delete
                                    </button>

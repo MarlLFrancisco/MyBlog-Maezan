@@ -81,7 +81,7 @@
 
             <div class="card border rounded-3 mt-4">
                 <div class="card-body p-4">
-                    <form action="{{ route('comment.submit', $Blogs->blogs_id) }}" method="POST">
+                    <form action="{{ route('comment.submit', $Blogs->id) }}" method="POST">
                         @csrf
 
                         <div class="mb-3">
