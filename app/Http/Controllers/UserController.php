@@ -116,7 +116,7 @@ class UserController extends Controller
         return view('user.newblog', compact('Users', 'Categories', 'tags', 'selectedTagIds'));
     }
 
-public function addNewBlog(Blogrequest $request)
+    public function addNewBlog(Blogrequest $request)
     {
         Log::info('===== called addBlog() =====');
 
@@ -129,36 +129,37 @@ public function addNewBlog(Blogrequest $request)
 
         $blogId = (int) $validated['input_author'];
 
-        DB::table('blogs')->insert([
-            'user_id'     => $validated['input_author'],
-            'category_id' => $validated['input_cat'] ?? null,
-            'title'       => $validated['input_title'],
-            'description' => $validated['input_description'] ?? null,
-            'body'        => $cleanBody,
-            'created_at'  => now()->toDateString(),
-            'updated_at'  => now()->toDateString(),
-        ]);
-
         $tagIds = collect($validated['tags'] ?? [])
-            ->map(fn ($id) => (int) $id)
+            ->map(fn($id) => (int) $id)
             ->unique()
             ->values()
             ->all();
 
-        DB::table('blog_tag')->where('blog_id', $blogId)->delete();
+        DB::transaction(function () use ($validated, $cleanBody, $blogId, $tagIds) {
+            DB::table('blogs')->insert([
+                'user_id'     => $blogId,
+                'category_id' => $validated['input_cat'] ?? null,
+                'title'       => $validated['input_title'],
+                'description' => $validated['input_description'] ?? null,
+                'body'        => $cleanBody,
+                'created_at'  => now()->toDateString(),
+                'updated_at'  => now()->toDateString(),
+            ]);
 
-        if (!empty($tagIds)) {
-            $pivotRows = array_map(fn ($tagId) => [
-                'blog_id' => $blogId,
-                'tag_id'  => $tagId,
-            ], $tagIds);
+            DB::table('blog_tag')->where('blog_id', $blogId)->delete();
 
-            DB::table('blog_tag')->insert($pivotRows);
-        }
+            if (!empty($tagIds)) {
+                $pivotRows = array_map(fn($tagId) => [
+                    'blog_id' => $blogId,
+                    'tag_id'  => $tagId,
+                ], $tagIds);
+
+                DB::table('blog_tag')->insert($pivotRows);
+            }
+        });
 
         return redirect()->route('blogs.show')->with('success', 'Blog published!');
     }
-
     // BLOGS ----------------------------------------------
     public function showBlogs()
     {
@@ -179,7 +180,7 @@ public function addNewBlog(Blogrequest $request)
     }
 
     // EDIT BLOG ------------------------------------------
-public function showEditBlog($id)
+    public function showEditBlog($id)
     {
         Log::info("===== inside Edit Blog Page, ID = {$id} =====");
 
@@ -195,7 +196,7 @@ public function showEditBlog($id)
             ->all();
 
         $selectedTagIds = collect(old('tags', $attachedIds))
-            ->map(fn ($tagId) => (int) $tagId)
+            ->map(fn($tagId) => (int) $tagId)
             ->all();
 
         return view('user.editblog', compact('blog', 'Users', 'Categories', 'tags', 'selectedTagIds'));

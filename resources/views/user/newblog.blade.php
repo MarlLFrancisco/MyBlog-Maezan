@@ -23,9 +23,10 @@
                <div class="mb-3">
                     <label for="input_author" class="form-label">Author</label>
                     <select name="input_author" id="input_author" class="form-select" required>
+                         <option value="" disabled @selected(!old('input_author', ($blog ?? null)?->user_id))>Choose Author...</option>
                          @foreach ($Users ?? [] as $user)
                          <option value="{{ $user->id }}"
-                              @selected((string) old('input_author', $blog->user_id) === (string) $user->id)>
+                              @selected((string) old('input_author', ($blog ?? null)?->user_id) === (string) $user->id)>
                               {{ $user->name }}
                          </option>
                          @endforeach
@@ -33,55 +34,56 @@
                </div>
 
                <div class="form-group mt-3 mb-3">
-                    <label for="Category">Category</label>
-                    <select class="form-select" name="category_id" aria-label="Default select example">
-                         <option value="">No Category</option>
+                    <label for="input_cat">Category</label>
+                    <select id="input_cat" class="form-select" name="input_cat" required>
+                         <option value="" disabled @selected(!old('input_cat', ($blog ?? null)?->category_id))>Choose Category...</option>
                          @foreach($Categories as $category)
-                         <option value="{{ $category->id }}" @selected((string) old('category_id')===(string) $category->id)>
-                              {{ $category->display_name }}
+                         <option value="{{ $category->id }}"
+                              @selected((string) old('input_cat', ($blog ?? null)?->category_id) === (string) $category->id)>
+                              {{ $category->display_name ?? $category->name }}
                          </option>
                          @endforeach
                     </select>
                </div>
 
-                    <div class="form-group mt-3 mb-3">
-                         <label for="lTitle">Title</label><span class="text-danger">*</span>
-                         <input type="text" name="input_title" value="{{ old('input_title') }}" class="form-control" id="inputTitle" required>
-                    </div>
+               <div class="form-group mt-3 mb-3">
+                    <label for="lTitle">Title</label><span class="text-danger">*</span>
+                    <input type="text" name="input_title" value="{{ old('input_title') }}" class="form-control" id="inputTitle" required>
+               </div>
 
-                    <div class="form-group mt-3 mb-3">
-                         <label for="lDescription">Description</label>
-                         <input type="text" name="input_description" value="{{ old('input_description') }}" class="form-control" id="inputDescription">
-                    </div>
-                    <div class="mb-4 mt-3">
-                         <label class="form-label d-block">Tags</label>
-                         <div class="d-flex flex-wrap gap-3">
-                              @foreach ($tags ?? [] as $tag)
-                              @php $label = ltrim($tag->name, '#'); @endphp
-                              <div class="form-check">
-                                   <input class="form-check-input"
-                                        type="checkbox"
-                                        name="tags[]"
-                                        id="tag_{{ $tag->id }}"
-                                        value="{{ $tag->id }}"
-                                        @checked(in_array((int) $tag->id, $selectedTagIds ?? [], true))>
-                                   <label class="form-check-label" for="tag_{{ $tag->id }}">
-                                        #{{ $label }}
-                                   </label>
-                              </div>
-                              @endforeach
+               <div class="form-group mt-3 mb-3">
+                    <label for="lDescription">Description</label>
+                    <input type="text" name="input_description" value="{{ old('input_description') }}" class="form-control" id="inputDescription">
+               </div>
+               <div class="mb-4 mt-3">
+                    <label class="form-label d-block">Tags</label>
+                    <div class="d-flex flex-wrap gap-3">
+                         @foreach ($tags ?? [] as $tag)
+                         @php $label = ltrim($tag->name, '#'); @endphp
+                         <div class="form-check">
+                              <input class="form-check-input"
+                                   type="checkbox"
+                                   name="tags[]"
+                                   id="tag_{{ $tag->id }}"
+                                   value="{{ $tag->id }}"
+                                   @checked(in_array((int) $tag->id, $selectedTagIds ?? [], true))>
+                              <label class="form-check-label" for="tag_{{ $tag->id }}">
+                                   #{{ $label }}
+                              </label>
                          </div>
-                         @error('tags.*')
-                         <div class="text-danger small mt-1">{{ $message }}</div>
-                         @enderror
+                         @endforeach
                     </div>
-                    <div class="form-group mt-3 mb-3">
-                         <label for="lBody">Body</label><span class="text-danger">*</span>
-                         <textarea name="input_body" id="inputBody" class="form-control" rows="5" required>{{ old('input_body') }}</textarea>
-                    </div>
-                    <div class="form-group mt-3 mb-3">
-                         <button type="submit" class="btn btn-danger"> Publish </button>
-                    </div>
+                    @error('tags.*')
+                    <div class="text-danger small mt-1">{{ $message }}</div>
+                    @enderror
+               </div>
+               <div class="form-group mt-3 mb-3">
+                    <label for="lBody">Body</label><span class="text-danger">*</span>
+                    <textarea name="input_body" id="inputBody" class="form-control" rows="5" required>{{ old('input_body') }}</textarea>
+               </div>
+               <div class="form-group mt-3 mb-3">
+                    <button type="submit" class="btn btn-danger"> Publish </button>
+               </div>
           </form>
      </div>
 
