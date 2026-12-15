@@ -3,6 +3,12 @@
 @section('title', "MyBlog: Blogs")
 
 @section('content')
+     @if(session('success'))
+          <div class="alert alert-success alert-dismissible fade show" role="alert"> {{session('success') }}
+               <button type="button" data-bs-dismiss="alert" style="float:right; border: none; background: none; font-size: 20px;">X</button>
+          </div>
+     @endif
+
      <h1>Blogs </h1>
 
      <div class = "row"> 
