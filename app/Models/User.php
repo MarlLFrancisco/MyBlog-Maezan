@@ -33,24 +33,6 @@ class User extends Authenticatable
         ];
     }
 
-<<<<<<< Updated upstream
-    // a user must have only 1 status
-    public function status() {
-        return $this->belongsTo(Status::class, 'status_id');
-    }
-
-    // a user can have many or no blogs
-    public function blog() {
-        return $this->hasMany(Blog::class, 'user_id');
-    }
-
-    // a user can have many or no comments
-    public function comments() {
-        return $this->hasMany(Comment::class, 'user_id');
-    }
-
-
-=======
     public function blog()
     {
         return $this->hasMany(Blog::class, 'user_id');
@@ -60,5 +42,4 @@ class User extends Authenticatable
     {
         return $this->belongsTo(status::class, 'status_id');
     }
->>>>>>> Stashed changes
 }

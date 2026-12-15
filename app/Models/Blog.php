@@ -17,7 +17,6 @@ class Blog extends Model
 
     use SoftDeletes;
 
-<<<<<<< Updated upstream
     // A blog has at most 1 category
     public function Category()
     {
@@ -39,18 +38,4 @@ class Blog extends Model
         // a blog can have many or no comments
         return $this->hasMany(Comment::class, 'blog_id');
     }
-=======
-    public function User()
-    {
-        // 2nd arg is FK, 3 arg is nusers PK
-        return $this->belongsTo(User::class, 'user_id', 'id')->withTrashed();
-    }
-
-    protected $fillable = [
-        'user_id',
-        'title',
-        'description',
-        'body',
-    ];
->>>>>>> Stashed changes
 }
