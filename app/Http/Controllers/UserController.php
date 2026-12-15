@@ -157,11 +157,11 @@ class UserController extends Controller
     {
         Log::info("===== inside Edit Blog Page, ID = {$id} =====");
 
-        $blog = Blog::findOrFail($id);
-        $Users = User::orderBy('name')->get();
-        $Categories = Category::all();
+        $blog = Blog::with('tags')->findOrFail($id);
+        $users = User::orderBy('name')->get();
+        $categories = Category::orderBy('name')->get();
 
-        return view('user.editblog', compact('blog', 'Users', 'Categories'));
+        return view('user.editblog', compact('blog', 'users', 'categories'));
     }
 
 
@@ -173,7 +173,7 @@ class UserController extends Controller
         $validated = $request->validated();
 
         DB::table('blogs')
-            ->where('blogs_id', $blog->blogs_id)
+            ->where('id', $blog->id)
             ->update([
                 'user_id'     => $validated['input_author'],
                 'category_id' => $validated['input_cat'] ?? null,
@@ -183,7 +183,7 @@ class UserController extends Controller
                 'updated_at'  => now(),
             ]);
 
-        return redirect()->route('blog.details.show', ['id' => $blog->blogs_id])
+        return redirect()->route('blog.details.show', ['id' => $blog->id])
             ->with('success', "Blog '{$validated['input_title']}' updated!");
     }
 
@@ -198,7 +198,7 @@ class UserController extends Controller
 
         return view('user.blogdetails', compact('Blogs', 'users'));
     }
-    
+
     public function addComment(Request $request, $id)
     {
         Log::info("===== called addComment() =====");
