@@ -117,8 +117,8 @@ class UserController extends Controller
     }
 
     public function addNewBlog(Blogrequest $request)
-        {
-            Log::info('===== called addBlog() =====');
+    {
+        Log::info('===== called addBlog() =====');
 
             $validated = $request->validated();
 
@@ -129,8 +129,15 @@ class UserController extends Controller
 
             $blogId = (int) $validated['input_author'];
 
+        $tagIds = collect($validated['tags'] ?? [])
+            ->map(fn($id) => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+
+        DB::transaction(function () use ($validated, $cleanBody, $blogId, $tagIds) {
             DB::table('blogs')->insert([
-                'user_id'     => $validated['input_author'],
+                'user_id'     => $blogId,
                 'category_id' => $validated['input_cat'] ?? null,
                 'title'       => $validated['input_title'],
                 'description' => $validated['input_description'] ?? null,
@@ -139,26 +146,20 @@ class UserController extends Controller
                 'updated_at'  => now()->toDateString(),
             ]);
 
-            $tagIds = collect($validated['tags'] ?? [])
-                ->map(fn ($id) => (int) $id)
-                ->unique()
-                ->values()
-                ->all();
-
             DB::table('blog_tag')->where('blog_id', $blogId)->delete();
 
             if (!empty($tagIds)) {
-                $pivotRows = array_map(fn ($tagId) => [
+                $pivotRows = array_map(fn($tagId) => [
                     'blog_id' => $blogId,
                     'tag_id'  => $tagId,
                 ], $tagIds);
 
                 DB::table('blog_tag')->insert($pivotRows);
             }
+        });
 
-            return redirect()->route('blogs.show')->with('success', 'Blog published!');
-        }
-
+        return redirect()->route('blogs.show')->with('success', 'Blog published!');
+    }
     // BLOGS ----------------------------------------------
     public function showBlogs()
     {
@@ -180,8 +181,8 @@ class UserController extends Controller
 
     // EDIT BLOG ------------------------------------------
     public function showEditBlog($id)
-        {
-            Log::info("===== inside Edit Blog Page, ID = {$id} =====");
+    {
+        Log::info("===== inside Edit Blog Page, ID = {$id} =====");
 
             $blog = Blog::with('tags')->findOrFail($id);
             $Users = User::whereNull('deleted_at')->orderBy('name')->get();
@@ -194,9 +195,9 @@ class UserController extends Controller
                 ->pluck('tag_id')
                 ->all();
 
-            $selectedTagIds = collect(old('tags', $attachedIds))
-                ->map(fn ($tagId) => (int) $tagId)
-                ->all();
+        $selectedTagIds = collect(old('tags', $attachedIds))
+            ->map(fn($tagId) => (int) $tagId)
+            ->all();
 
             return view('user.editblog', compact('blog', 'Users', 'Categories', 'tags', 'selectedTagIds'));
     }
