@@ -130,7 +130,7 @@ public function addNewBlog(Blogrequest $request)
         $blogId = (int) $validated['input_author'];
 
         DB::table('blogs')->insert([
-            'user_id'     => $blogId,
+            'user_id'     => $validated['input_author'],
             'category_id' => $validated['input_cat'] ?? null,
             'title'       => $validated['input_title'],
             'description' => $validated['input_description'] ?? null,
@@ -164,7 +164,7 @@ public function addNewBlog(Blogrequest $request)
     {
         Log::info("===== inside Blogs Page =====");
 
-        $Blogs = Blog::with('User')->get();
+        $Blogs = Blog::with('User', 'category')->get();
 
         return view('user.blogs', compact('Blogs'));
     }

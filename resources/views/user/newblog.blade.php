@@ -33,18 +33,16 @@
                </div>
 
                <div class="form-group mt-3 mb-3">
-                    <div class="mb-3">
-                         <label for="input_cat" class="form-label">Category</label>
-                         <select name="input_cat" id="input_cat" class="form-select">
-                              <option value="">No Category</option>
-                              @foreach ($Categories ?? [] as $category)
-                              <option value="{{ $category->id }}"
-                                   @selected((string) old('input_cat', $blog->category_id) === (string) $category->id)>
-                                   {{ $category->display_name ?? $category->name }}
-                              </option>
-                              @endforeach
-                         </select>
-                    </div>
+                    <label for="Category">Category</label>
+                    <select class="form-select" name="category_id" aria-label="Default select example">
+                         <option value="">No Category</option>
+                         @foreach($Categories as $category)
+                         <option value="{{ $category->id }}" @selected((string) old('category_id')===(string) $category->id)>
+                              {{ $category->display_name }}
+                         </option>
+                         @endforeach
+                    </select>
+               </div>
 
                     <div class="form-group mt-3 mb-3">
                          <label for="lTitle">Title</label><span class="text-danger">*</span>
