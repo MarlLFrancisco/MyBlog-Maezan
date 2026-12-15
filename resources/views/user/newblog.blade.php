@@ -25,7 +25,7 @@
                     <select name="input_author" id="input_author" class="form-select" required>
                          @foreach ($Users ?? [] as $user)
                          <option value="{{ $user->id }}"
-                              @selected((string) old('input_author', $blog->user_id) === (string) $user->id)>
+                              @selected((string) old('input_author', $user->id) === (string) $user->id)>
                               {{ $user->name }}
                          </option>
                          @endforeach
@@ -34,7 +34,7 @@
 
                <div class="form-group mt-3 mb-3">
                     <label for="Category">Category</label>
-                    <select class="form-select" name="category_id" aria-label="Default select example">
+                    <select class="form-select" name="input_cat" aria-label="Default select example">
                          <option value="">No Category</option>
                          @foreach($Categories as $category)
                          <option value="{{ $category->id }}" @selected((string) old('category_id')===(string) $category->id)>
