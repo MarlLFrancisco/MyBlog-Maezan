@@ -16,7 +16,7 @@
                     </div>
                @endif
 
-               <form method="POST" action="{{route('users.submit')}}" class="row g-3 align-items-end">
+               <form method="POST" action="{{route('user.submit')}}" class="row g-3 align-items-end">
                     @csrf
 
                     <div class="form-group col-sm-12 col-md-5 col-lg-5 col-form-label">

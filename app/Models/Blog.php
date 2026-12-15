@@ -36,6 +36,6 @@ class Blog extends Model
 
     public function Comment() {
         // a blog can have many or no comments
-        return $this->hasMany(Comment::class, 'blog_id');
+        return $this->hasMany(Comment::class, 'blog_id')->latest();
     }
 }

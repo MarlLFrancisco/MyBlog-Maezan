@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UserRequest;
 use App\Models\Blog;
 use App\Models\Comment;
+use App\Models\Status;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -19,15 +21,45 @@ class UserController extends Controller
         return view('user.users', compact('Users'));
     }
 
-    public function addUsers(Request $request) {
+    // Create user
+    public function showCreateUser() {
+        Log::info("===== inside Create User Page =====");
+
+        $statuses = Status::all();
+
+        return view('user.form', compact('statuses'));
+    }
+
+    public function addUser(UserRequest $request) {
         Log::info("===== called addUser() =====");
        
-        $User = User::create([
-            'name' => $request->input('input_name'),
-            'email' => $request->input('e_mail'),
-        ]);
+        $validated = $request->validated();
 
-        return redirect()->route('users.show')->with('success', "User {$User->name} Saved!");
+        $User = User::create([
+            'name'      => $validated['name'],
+            'email'     => $validated['email'],
+            'status_id' => $validated['status_id'],
+        ]);
+        return redirect()->route('users.show')->with('success', "User {$User->name} added!");
+    }
+
+    // Edit user
+    public function showEditUser($id) {
+        Log::info("===== inside Edit User Page =====");
+
+        $user = User::findOrFail($id);
+        $statuses = Status::all();
+
+        return view('user.form', compact('user', 'statuses'));
+    }
+
+    public function updateUser(UserRequest $request, $id) {
+        $User = User::findOrFail($id);
+
+        $User->update($request->validated());
+
+        return redirect()->route('users.show')->with('success', "User {$User->name} updated!");
+
     }
 
     public function deleteUser($id){
@@ -90,16 +122,30 @@ class UserController extends Controller
         return view('user.blogdetails', compact('Blogs', 'users'));
     }
 
-    public function addComment(Request $request, $id){
+    public function addComment(Request $request, $id) {
         Log::info("===== called addComment() =====");
 
-        Comment::create ([
+        $validated = $request->validate(
+            // 1st array: Validation rules (keys must match HTML name="...")
+            [
+                'input_commenter' => ['required'],
+                'input_text'      => ['required', 'max:1000'],
+            ],
+            // 2nd array: Custom error messages
+            [
+                'input_commenter.required' => 'Please select who is commenting.',
+                'input_text.required'      => 'You cannot post an empty comment.',
+                'input_text.max'           => 'Your comment is too long (maximum of 1000 characters).',
+            ]
+        );
+
+        Comment::create([
             'blog_id' => $id,
-            'user_id' => $request->input('input_commenter'),
-            'text' => $request->input('input_text')
+            'user_id' => $validated['input_commenter'],
+            'text'    => $validated['input_text'],
         ]);
 
-        return redirect()->back();
+        return redirect()->back()->with('success', 'Comment posted successfully!');
     }
 
     public function deleteComment($id){
