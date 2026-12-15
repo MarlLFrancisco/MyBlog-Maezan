@@ -133,7 +133,7 @@ class UserController extends Controller
             ->values()
             ->all();
 
-        DB::transaction(function () use ($validated, $cleanBody, $tagIds) {
+        DB::transaction(function () use ($request, $validated, $cleanBody, $tagIds) {
             $blog = Blog::create([
                 'user_id'     => (int) $validated['input_author'],
                 'category_id' => $validated['input_cat'] ?? null,
@@ -141,10 +141,8 @@ class UserController extends Controller
                 'description' => $validated['input_description'] ?? null,
                 'body'        => $cleanBody,
             ]);
-
             $blog->tags()->sync($tagIds);
         });
-
         return redirect()->route('blogs.show')->with('success', 'Blog published!');
     }
 
@@ -196,22 +194,20 @@ class UserController extends Controller
     {
         Log::info("===== inside Edit Blog Page, ID = {$id} =====");
 
-            $blog = Blog::with('tags')->findOrFail($id);
-            $Users = User::whereNull('deleted_at')->orderBy('name')->get();
-            $Categories = Category::orderBy('name')->get();
-            $tags = DB::table('tags')->orderBy('name')->get();
+        $blog = Blog::with('tags')->findOrFail($id);
+        $Users = User::whereNull('deleted_at')->orderBy('name')->get();
+        $Categories = Category::orderBy('name')->get();
+        $tags = DB::table('tags')->orderBy('name')->get();
 
-            $blogKey = $blog->user_id ?? $blog->id;
-            $attachedIds = DB::table('blog_tag')
-                ->where('blog_id', $blogKey)
-                ->pluck('tag_id')
-                ->all();
+        $attachedIds = method_exists($blog, 'tags')
+            ? $blog->tags->pluck('id')->all()
+            : DB::table('blog_tag')->where('blog_id', $blog->id)->pluck('tag_id')->all();
 
         $selectedTagIds = collect(old('tags', $attachedIds))
             ->map(fn($tagId) => (int) $tagId)
             ->all();
 
-            return view('user.editblog', compact('blog', 'Users', 'Categories', 'tags', 'selectedTagIds'));
+        return view('user.editblog', compact('blog', 'Users', 'Categories', 'tags', 'selectedTagIds'));
     }
 
 
@@ -232,8 +228,7 @@ class UserController extends Controller
             ->values()
             ->all();
 
-        DB::transaction(function () use ($blog, $validated, $cleanBody, $tagIds) {
-            // Updates only this blog and sets updated_at automatically
+        DB::transaction(function () use ($validated, $cleanBody, $blog, $tagIds) {
             $blog->update([
                 'user_id'     => (int) ($validated['input_author'] ?? $blog->user_id),
                 'category_id' => $validated['input_cat'] ?? null,
@@ -242,8 +237,21 @@ class UserController extends Controller
                 'body'        => $cleanBody,
             ]);
 
-            // Deletes old tags for $blog->id and attaches the new ones in blog_tag
-            $blog->tags()->sync($tagIds);
+            if (method_exists($blog, 'tags')) {
+                $blog->tags()->sync($tagIds);
+            } else {
+                DB::table('blog_tag')->where('blog_id', $blog->id)->delete();
+
+                if (!empty($tagIds)) {
+                    $pivotRows = array_map(fn($tagId) => [
+                        'blog_id' => $blog->id,
+                        'tag_id'  => $tagId,
+                    ], $tagIds);
+
+                    DB::table('blog_tag')->insert($pivotRows);
+                }
+            }
+
         });
 
         return redirect()->route('blogs.show')->with('success', 'Blog updated!');
@@ -327,7 +335,7 @@ class UserController extends Controller
         $user = User::withTrashed()->findOrFail($id);
         $user->forceDelete();
 
-        return redirect()->route('trash.show')->with('success', "Na-delete na ang user permanently!");;
+        return redirect()->route('trash.show')->with('success', "Na-delete na ang user permanently!");
     }
 
     public function forceDeleteBlog($id)

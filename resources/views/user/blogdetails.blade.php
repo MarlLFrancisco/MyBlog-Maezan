@@ -3,6 +3,46 @@
 @section('title', "MyBlog: " . $Blogs->title)
 
 @section('content')
+<style>
+    .blog-body {
+        line-height: 1.7;
+        word-wrap: break-word;
+    }
+    .blog-body b,
+    .blog-body strong {
+        font-weight: 700;
+    }
+    .blog-body i,
+    .blog-body em {
+        font-style: italic;
+    }
+    .blog-body s,
+    .blog-body strike,
+    .blog-body del {
+        text-decoration: line-through;
+    }
+    .blog-body h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-top: 1.25rem;
+        margin-bottom: 0.5rem;
+    }
+    .blog-body blockquote {
+        border-left: 3px solid #adb5bd;
+        padding-left: 0.75rem;
+        margin: 1rem 0;
+        color: #495057;
+    }
+    .blog-body ul,
+    .blog-body ol {
+        padding-left: 1.5rem;
+        margin-bottom: 1rem;
+    }
+    .blog-body a {
+        text-decoration: underline;
+    }
+</style>
+
 <div class="container pb-4">
     <div class="row justify-content-center">
         <div class="col-12 col-lg-10">
@@ -37,7 +77,7 @@
                         <span>{{ $Blogs->created_at->format('M j, Y') }}</span>
                     </div>
 
-                    <div class="card-text">
+                    <div class="card-text blog-body">
                         {!! $Blogs->body !!}
                     </div>
                 </div>
