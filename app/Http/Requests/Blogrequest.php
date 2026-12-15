@@ -26,6 +26,8 @@ class BlogRequest extends FormRequest
             'input_title'       => ['required', 'string', 'max:255'],
             'input_description' => ['nullable', 'string', 'max:255'],
             'input_body'        => ['required', 'string'],
+            'tags'   => ['nullable', 'array'],
+            'tags.*' => ['integer', 'exists:tags,id'],
         ];
     }
 
