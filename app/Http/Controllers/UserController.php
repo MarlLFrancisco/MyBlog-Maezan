@@ -198,7 +198,7 @@ class UserController extends Controller
 
         return view('user.blogdetails', compact('Blogs', 'users'));
     }
-
+    
     public function addComment(Request $request, $id)
     {
         Log::info("===== called addComment() =====");
@@ -273,6 +273,6 @@ class UserController extends Controller
         $blog = Blog::withTrashed()->findOrFail($id);
         $blog->forceDelete();
 
-         return redirect()->route('trash.show')->with('success', "Na-delete na ang blog permanently!");
+        return redirect()->route('trash.show')->with('success', "Na-delete na ang blog permanently!");
     }
 }
