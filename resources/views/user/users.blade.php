@@ -75,7 +75,7 @@
                                    </span>
                               </td>
                               <td class="text-end">
-                                   <a href="{{ route('users.edit', $user->id) }}" class="btn btn-link text-primary"> Edit </a>
+                                   <a href="{{ route('user.edit.show', $user->id) }}" class="btn btn-link text-primary"> Edit </a>
                               </td>
                               <td class="text-end">
                                    <button type="button" class="btn btn-link text-danger" data-bs-toggle="modal" data-bs-target="#deleteUser{{ $user->id }}"> Delete </button>
