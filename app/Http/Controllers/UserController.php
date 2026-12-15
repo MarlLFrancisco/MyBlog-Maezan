@@ -265,7 +265,7 @@ class UserController extends Controller
         $user = User::withTrashed()->findOrFail($id);
         $user->forceDelete();
 
-        return redirect()->route('trash.show');
+        return redirect()->route('trash.show')->with('success', "Na-delete na ang user permanently!");;
     }
 
     public function forceDeleteBlog($id)
@@ -273,6 +273,6 @@ class UserController extends Controller
         $blog = Blog::withTrashed()->findOrFail($id);
         $blog->forceDelete();
 
-        return redirect()->route('trash.show');
+         return redirect()->route('trash.show')->with('success', "Na-delete na ang blog permanently!");
     }
 }

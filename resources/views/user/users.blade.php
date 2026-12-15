@@ -1,8 +1,13 @@
 @extends('template.main')
-
 @section('title', "MyBlog: Users")
 
 @section('content')
+@if(session('success'))
+     <div class="alert alert-success alert-dismissible fade show" role="alert"> {{session('success') }}
+          <button type="button" data-bs-dismiss="alert" style="float:right; border: none; background: none; font-size: 20px;">X</button>
+     </div>
+@endif
+
 <div class="row py-2 px-4">
 
      <div class="col-sm-11 col-md-11 col-lg-11 px-5">

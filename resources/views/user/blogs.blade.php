@@ -3,7 +3,7 @@
 @section('title', "MyBlog: Blogs")
 
 @section('content')
-<h1>Blogs</h1>
+     <h1>Blogs </h1>
 
 <div class="row">
      @forelse($Blogs as $blog)
